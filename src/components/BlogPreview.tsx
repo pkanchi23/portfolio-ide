@@ -2,11 +2,15 @@
 
 import { motion } from 'framer-motion';
 import { fadeInUp, staggerContainer, viewportSettings } from '@/utils/animations';
-import { getAllBlogPosts } from '@/data/blog-posts';
+import { BlogPost } from '@/lib/blog';
 import Link from 'next/link';
 
-export default function BlogPreview() {
-    const posts = getAllBlogPosts().slice(0, 3);
+interface BlogPreviewProps {
+    posts: BlogPost[];
+}
+
+export default function BlogPreview({ posts }: BlogPreviewProps) {
+    const recentPosts = posts.slice(0, 3);
 
     return (
         <section id="blog" className="section">
@@ -28,7 +32,7 @@ export default function BlogPreview() {
                         gap: 'var(--space-lg)',
                         marginBottom: 'var(--space-xl)'
                     }}>
-                        {posts.map((post, idx) => (
+                        {recentPosts.map((post, idx) => (
                             <motion.div
                                 key={idx}
                                 variants={fadeInUp}

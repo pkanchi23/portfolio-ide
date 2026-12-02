@@ -1032,7 +1032,7 @@ contact:
   address: "150 Van Ness, Apartment 902, San Francisco, CA, 94102"
 
 social:
-  linkedin: "https://www.linkedin.com/in/pranavkanchi"
+  linkedin: "https://www.linkedin.com/in/pranav-kanchi/"
   github: "https://github.com/pranavkanchi"
 
 interests:

@@ -116,7 +116,7 @@ export default function Contact() {
                             flexWrap: 'wrap'
                         }}>
                             <a
-                                href="https://www.linkedin.com/in/pranavkanchi"
+                                href="https://www.linkedin.com/in/pranav-kanchi/"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="btn btn-secondary"

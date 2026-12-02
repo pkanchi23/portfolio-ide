@@ -2,16 +2,14 @@
 
 import Header from '@/components/Header';
 import { motion } from 'framer-motion';
-import { getBlogPost } from '@/data/blog-posts';
+import { BlogPost } from '@/lib/blog';
 import Link from 'next/link';
 
 interface BlogPostContentProps {
-    slug: string;
+    post: BlogPost;
 }
 
-export default function BlogPostContent({ slug }: BlogPostContentProps) {
-    const post = getBlogPost(slug);
-
+export default function BlogPostContent({ post }: BlogPostContentProps) {
     if (!post) {
         return null;
     }
@@ -34,6 +32,17 @@ export default function BlogPostContent({ slug }: BlogPostContentProps) {
                             </svg>
                             <span>Back to articles</span>
                         </Link>
+
+                        {/* Hero Image */}
+                        {post.image && (
+                            <div style={{ marginBottom: 'var(--space-8)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+                                <img
+                                    src={post.image}
+                                    alt={post.title}
+                                    style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '500px', objectFit: 'cover' }}
+                                />
+                            </div>
+                        )}
 
                         {/* Tags */}
                         <div style={{

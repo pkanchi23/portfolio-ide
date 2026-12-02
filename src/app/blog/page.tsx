@@ -2,7 +2,7 @@
 
 import Header from '@/components/Header';
 import { motion } from 'framer-motion';
-import { getAllBlogPosts } from '@/data/blog-posts';
+import { getAllBlogPosts } from '@/lib/blog';
 import Link from 'next/link';
 
 export default function BlogPage() {
@@ -28,14 +28,19 @@ export default function BlogPage() {
                                 <span>Back home</span>
                             </Link>
 
-                            <h1 style={{
-                                fontSize: 'clamp(2rem, 5vw, 3.5rem)',
-                                fontWeight: 800,
-                                marginBottom: 'var(--space-6)',
-                                letterSpacing: '-0.03em',
-                            }}>
-                                Articles
-                            </h1>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <h1 style={{
+                                    fontSize: 'clamp(2rem, 5vw, 3.5rem)',
+                                    fontWeight: 800,
+                                    marginBottom: 'var(--space-6)',
+                                    letterSpacing: '-0.03em',
+                                }}>
+                                    Articles
+                                </h1>
+                                <Link href="/blog/new" className="btn btn-primary" style={{ marginTop: 'var(--space-2)' }}>
+                                    + Create Article
+                                </Link>
+                            </div>
 
                             <p style={{
                                 fontSize: 'var(--text-xl)',
