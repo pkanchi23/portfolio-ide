@@ -2,19 +2,39 @@
 
 import Header from '@/components/Header';
 import { motion } from 'framer-motion';
-import { getBlogPost } from '@/data/blog-posts';
 import Link from 'next/link';
+import { MDXRemote, MDXRemoteSerializeResult } from 'next-mdx-remote';
+import { serialize } from 'next-mdx-remote/serialize';
+import { useEffect, useState } from 'react';
+import { components } from '@/components/MDXContent';
+import remarkGfm from 'remark-gfm';
+import rehypePrism from 'rehype-prism-plus';
+import type { BlogPostWithContent } from '@/data/blog-posts';
 
 interface BlogPostContentProps {
-    slug: string;
+    post: BlogPostWithContent;
+    relativePath: string;
 }
 
-export default function BlogPostContent({ slug }: BlogPostContentProps) {
-    const post = getBlogPost(slug);
+export default function BlogPostContent({ post, relativePath }: BlogPostContentProps) {
+    const [mdxSource, setMdxSource] = useState<MDXRemoteSerializeResult | null>(null);
 
-    if (!post) {
-        return null;
-    }
+    useEffect(() => {
+        async function compileMDX() {
+            const compiled = await serialize(post.content, {
+                mdxOptions: {
+                    remarkPlugins: [remarkGfm],
+                    rehypePlugins: [rehypePrism],
+                },
+            });
+            setMdxSource(compiled);
+        }
+        compileMDX();
+    }, [post.content]);
+
+    // GitHub repository URL - update this to your actual repo
+    const githubRepoUrl = post.githubUrl || 'https://github.com/pkanchi23/portfolio-site';
+    const githubEditUrl = `${githubRepoUrl}/edit/main/src/content/blog/${relativePath}`;
 
     return (
         <>
@@ -26,6 +46,31 @@ export default function BlogPostContent({ slug }: BlogPostContentProps) {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6 }}
                     >
+                        {/* Edit on GitHub link */}
+                        <div style={{
+                            textAlign: 'right',
+                            marginBottom: 'var(--space-4)',
+                        }}>
+                            <a
+                                href={githubEditUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="link-arrow"
+                                style={{
+                                    fontSize: 'var(--text-sm)',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 'var(--space-2)'
+                                }}
+                            >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                                Edit on GitHub
+                            </a>
+                        </div>
+
                         {/* Back link */}
                         <Link href="/blog" className="link-arrow" style={{ marginBottom: 'var(--space-8)', display: 'inline-flex' }}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -81,42 +126,11 @@ export default function BlogPostContent({ slug }: BlogPostContentProps) {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2, duration: 0.6 }}
-                        className="card"
-                        style={{ padding: 'var(--space-10)' }}
+                        className="blog-content"
                     >
-                        <div
-                            style={{
-                                fontSize: 'var(--text-base)',
-                                lineHeight: 1.8,
-                                color: 'var(--color-text-secondary)',
-                            }}
-                            dangerouslySetInnerHTML={{
-                                __html: post.content
-                                    .split('\n')
-                                    .map(line => {
-                                        if (line.startsWith('## ')) {
-                                            return `<h2 style="font-size: var(--text-2xl); font-weight: 700; color: var(--color-text-primary); margin: var(--space-10) 0 var(--space-4) 0;">${line.substring(3)}</h2>`;
-                                        }
-                                        if (line.startsWith('# ')) {
-                                            return `<h1 style="font-size: var(--text-3xl); font-weight: 800; color: var(--color-text-primary); margin: var(--space-12) 0 var(--space-6) 0;">${line.substring(2)}</h1>`;
-                                        }
-                                        if (line.startsWith('**') && line.endsWith('**')) {
-                                            return `<p style="font-weight: 600; color: var(--color-text-primary); margin-bottom: var(--space-2);">${line.replace(/\*\*/g, '')}</p>`;
-                                        }
-                                        if (line.match(/^\d+\./)) {
-                                            return `<li style="margin-bottom: var(--space-2); margin-left: var(--space-6);">${line.substring(line.indexOf('.') + 2)}</li>`;
-                                        }
-                                        if (line.startsWith('- ')) {
-                                            return `<li style="margin-bottom: var(--space-2); margin-left: var(--space-6);">${line.substring(2)}</li>`;
-                                        }
-                                        if (line.trim()) {
-                                            return `<p style="margin-bottom: var(--space-4);">${line}</p>`;
-                                        }
-                                        return '';
-                                    })
-                                    .join('')
-                            }}
-                        />
+                        {mdxSource && (
+                            <MDXRemote {...mdxSource} components={components} />
+                        )}
                     </motion.div>
 
                     {/* Back to blog */}
@@ -126,6 +140,8 @@ export default function BlogPostContent({ slug }: BlogPostContentProps) {
                         transition={{ delay: 0.4, duration: 0.5 }}
                         style={{
                             marginTop: 'var(--space-12)',
+                            paddingTop: 'var(--space-12)',
+                            borderTop: '1px solid var(--color-border)',
                             textAlign: 'center',
                         }}
                     >

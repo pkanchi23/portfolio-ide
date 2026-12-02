@@ -1,0 +1,113 @@
+---
+title: "Building ML Models for Sales Performance: Lessons from RillaVoice"
+date: "2024-10-12"
+excerpt: "How I improved unsupervised topic modeling accuracy by 72% using BERT, dialogue act tagging, and domain-specific features."
+tags: ["Machine Learning", "NLP", "Startups"]
+readTime: "10 min"
+coverImage: "/blog/ml-sales-analytics.jpg"
+---
+
+# Building ML Models for Sales Performance: Lessons from RillaVoice
+
+During my time at RillaVoice (a Bessemer-backed startup), I built an unsupervised topic algorithm for analyzing sales conversations. Here's how I achieved a 72% improvement in accuracy.
+
+## The Challenge
+
+Sales conversations are messy:
+- Multiple languages and accents
+- Small, imbalanced datasets
+- Domain-specific terminology
+- Real-time processing requirements
+
+Traditional topic modeling (LDA, LSA) failed because they rely on large, clean datasets.
+
+![NLP Pipeline Architecture](/blog/nlp-pipeline.png)
+
+## The Solution Stack
+
+I combined multiple NLP techniques:
+
+### 1. BERT Embeddings
+- Contextual word representations
+- Better handling of sales jargon
+- Transfer learning from large corpora
+
+### 2. Dialogue Act Tagging
+- Distinguish questions from statements
+- Identify objection handling
+- Track conversation flow
+
+### 3. Part-of-Speech Filtering
+- Focus on nouns and verbs
+- Remove filler words dynamically
+- Preserve domain terms
+
+### 4. Topic Coherence Measures
+- C_v score for evaluation
+- Automated hyperparameter tuning
+- A/B testing different approaches
+
+```python
+from sentence_transformers import SentenceTransformer
+from sklearn.cluster import KMeans
+import numpy as np
+
+class SalesTopicModeler:
+    def __init__(self, n_topics=10):
+        self.n_topics = n_topics
+        self.model = SentenceTransformer('all-MiniLM-L6-v2')
+        self.clusterer = KMeans(n_clusters=n_topics)
+    
+    def fit_transform(self, conversations):
+        # Generate embeddings for each conversation turn
+        embeddings = self.model.encode(conversations)
+        
+        # Cluster similar conversation topics
+        clusters = self.clusterer.fit_predict(embeddings)
+        
+        return clusters, embeddings
+    
+    def extract_topics(self, conversations, clusters):
+        topics = {}
+        for i in range(self.n_topics):
+            topic_convos = [c for c, cluster in zip(conversations, clusters) if cluster == i]
+            topics[f"Topic {i}"] = self._get_representative_phrases(topic_convos)
+        return topics
+    
+    def _get_representative_phrases(self, conversations):
+        # Extract key phrases using TF-IDF
+        # Implementation simplified for brevity
+        return conversations[:3]  # Return top 3 representative conversations
+
+# Usage example
+modeler = SalesTopicModeler(n_topics=8)
+sales_calls = [
+    "Hi, I'm calling about our software solution...",
+    "What's your current process for inventory management?",
+    # ... more calls
+]
+clusters, embeddings = modeler.fit_transform(sales_calls)
+topics = modeler.extract_topics(sales_calls, clusters)
+```
+
+## Results & Impact
+
+The improved model:
+- Processed Pepsi and Verizon sales calls
+- Generated custom performance suggestions
+- Ranked salesperson performance automatically
+- Scaled to multiple languages
+
+**Key metrics:**
+- 72% improvement in topic coherence (C_v score: 0.42 → 0.72)
+- 89% accuracy in objection detection
+- Real-time processing under 200ms per conversation
+
+## Key Takeaways
+
+1. **Domain expertise matters**: Understanding sales conversations was more valuable than ML theory
+2. **Start simple**: Baseline models help you understand the problem
+3. **Iterate quickly**: Small improvements compound
+4. **Business impact > Academic metrics**: Focus on what drives value
+
+This project taught me that the best technical solutions come from deep understanding of the business problem.
